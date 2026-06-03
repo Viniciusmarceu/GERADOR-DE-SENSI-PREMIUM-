@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerador de Sensibilidade</title>
+    <style>
+        /* Reset básico e fontes */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #000000;
+            color: #ffffff;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Container do efeito de partículas de fundo */
+        #particles-js {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: 1;
+        }
+
+        /* Card Principal */
+        .card {
+            background: rgba(10, 10, 10, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 35px 25px;
+            width: 90%;
+            max-width: 420px;
+            text-align: center;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.8), inset 0 0 15px rgba(255, 255, 255, 0.05);
+            z-index: 10;
+            backdrop-filter: blur(8px);
+        }
+
+        .card h2 {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            letter-spacing: 0.5px;
+        }
+
+        .card p {
+            font-size: 14px;
+            color: #888888;
+            margin-bottom: 25px;
+        }
+
+        /* Abas (Sensi / Auxílio) */
+        .tabs {
+            display: flex;
+            background: #0d0d0d;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            padding: 4px;
+            margin-bottom: 25px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 12px;
+            background: transparent;
+            border: none;
+            color: #ffffff;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .tab-btn.active {
+            background: #ffffff;
+            color: #000000;
+        }
+
+        /* Seletores (Dropdowns) */
+        .select-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        select {
+            width: 100%;
+            padding: 15px;
+            background: #0f0f0f;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 12px;
+            color: #bbbbbb;
+            font-size: 15px;
+            appearance: none;
+            cursor: pointer;
+            outline: none;
+            transition: border-color 0.3s;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23888888' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 15px center;
+            background-size: 18px;
+        }
+
+        select:focus {
+            border-color: rgba(255, 255, 255, 0.5);
+            color: #ffffff;
+        }
+
+        /* Botão Gerar */
+        .btn-generar {
+            width: 100%;
+            padding: 15px;
+            background: transparent;
+            border: 2px solid #ffffff;
+            color: #ffffff;
+            font-size: 16px;
+            font-weight: 700;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-generar:hover {
+            background: #ffffff;
+            color: #000000;
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.4);
+        }
+
+        /* Painel de Resultados */
+        .resultados {
+            margin-top: 25px;
+            background: #0a0a0a;
+            border: 1px dashed rgba(255, 255, 255, 0.2);
+            padding: 15px;
+            border-radius: 12px;
+            text-align: left;
+            display: none;
+            animation: fadeIn 0.5s ease;
+            max-height: 180px;
+            overflow-y: auto;
+        }
+
+        .resultados p {
+            margin-bottom: 8px;
+            color: #ccc;
+            font-size: 15px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .resultados p:last-child { margin-bottom: 0; }
+        .resultados span { color: #ffffff; font-weight: bold; }
+
+        /* Créditos no rodapé pedidos pelo usuário */
+        .footer-credits {
+            position: absolute;
+            bottom: 20px;
+            font-size: 13px;
+            color: #888888;
+            z-index: 10;
+            letter-spacing: 0.5px;
+        }
+        
+        .footer-credits span {
+            color: #ffffff;
+            font-weight: bold;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+<div id="particles-js"></div>
+
+<div class="card">
+    <h2>Sensibilidade / Auxílio</h2>
+    <p>Configure a sensibilidade para usar</p>
+
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('sensi')">Sensi</button>
+        <button class="tab-btn" onclick="switchTab('auxilio')">Auxílio</button>
+    </div>
+
+    <div class="select-group">
+        <select id="marca" onchange="atualizarModelos()">
+            <option value="" disabled selected>Selecione a marca</option>
+            <option value="samsung">Samsung</option>
+            <option value="motorola">Motorola</option>
+            <option value="xiaomi">Xiaomi / Poco</option>
+            <option value="iphone">iPhone (iOS)</option>
+            <option value="infinix">Infinix</option>
+            <option value="realme">Realme</option>
+        </select>
+    </div>
+
+    <div class="select-group">
+        <select id="modelo">
+            <option value="" disabled selected>Selecione o modelo</option>
+        </select>
+    </div>
+
+    <button class="btn-generar" onclick="gerarConfig()">Gerar</button>
+
+    <div class="resultados" id="painel-resultados">
+        </div>
+</div>
+
+<div class="footer-credits">
+    Feito por <span>VN7 ⚙️🩸</span>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+<script>
+    // Inicialização do efeito de teia de aranha/linhas do fundo
+    particlesJS("particles-js", {
+        "particles": {
+            "number": { "value": 60, "density": { "enable": true, "value_area": 800 } },
+            "color": { "value": "#ffffff" },
+            "shape": { "type": "circle" },
+            "opacity": { "value": 0.2, "random": false },
+            "size": { "value": 2, "random": true },
+            "line_linked": { "enable": true, "distance": 150, "color": "#ffffff", "opacity": 0.15, "width": 1 },
+            "move": { "enable": true, "speed": 1.5, "direction": "none", "random": false, "straight": false, "out_mode": "out" }
+        },
+        "interactivity": { "events": { "onhover": { "enable": false }, "onclick": { "enable": false } } },
+        "retina_detect": true
+    });
+
+    // BANCO DE DADOS ENORME DE CELULARES
+    const modelosPorMarca = {
+        samsung: [
+            "Galaxy A03 / A03s", "Galaxy A04 / A04e", "Galaxy A10 / A10s", "Galaxy A12 / A13", 
+            "Galaxy A14 / A15", "Galaxy A20 / A20s", "Galaxy A22 / A23", "Galaxy A24 / A25",
+            "Galaxy A30 / A31", "Galaxy A32 / A33", "Galaxy A34 / A35", "Galaxy A50 / A51", 
+            "Galaxy A52 / A52s", "Galaxy A53 / A54", "Galaxy A55", "Galaxy A71 / A73",
+            "Galaxy M14 / M15", "Galaxy M34 / M35", "Galaxy M54 / M55",
+            "Galaxy S10 / S10 Lite", "Galaxy S20 FE / S21 FE", "Galaxy S22 / S22 Ultra", 
+            "Galaxy S23 / S23 Ultra / S23 FE", "Galaxy S24 / S24 Ultra"
+        ],
+        motorola: [
+            "Moto E7 / E7 Power", "Moto E13 / E22", "Moto G8 / G8 Play / G8 Power", 
+            "Moto G9 / G9 Play / G9 Power", "Moto G10 / G20 / G30", "Moto G22 / G23 / G24", 
+            "Moto G42 / G52 / G62", "Moto G53 / G54 / G55", "Moto G73 / G84 / G85", 
+            "Moto G100 / G200", "Motorola Edge 20 / 20 Pro", "Motorola Edge 30 / 30 Neo / 30 Ultra", 
+            "Motorola Edge 40 / 40 Neo", "Motorola Edge 50 / 50 Pro / 50 Fusion"
+        ],
+        xiaomi: [
+            "Redmi 9 / 9A / 9C", "Redmi 10 / 10C / 12 / 13", "Redmi Note 8 / 8 Pro", 
+            "Redmi Note 9 / 9s / 9 Pro", "Redmi Note 10 / 10s / 10 Pro", "Redmi Note 11 / 11s / 11 Pro", 
+            "Redmi Note 12 / 12 S / 12 Pro", "Redmi Note 13 / 13 Pro / 13 Pro 5G", "Poco M3 / M4 / M5 / M6",
+            "Poco X3 / X3 Pro / X3 GT", "Poco X4 Pro / X5 / X5 Pro", "Poco X6 / X6 Pro / X6 Neo", 
+            "Poco F3 / F4 / F5 / F5 Pro / F6", "Xiaomi Mi 11 Lite / Mi 12 Lite"
+        ],
+        iphone: [
+            "iPhone 7 / 7 Plus", "iPhone 8 / 8 Plus", "iPhone X / XR / XS", 
+            "iPhone 11 / 11 Pro / 11 Pro Max", "iPhone 12 / 12 Pro / 12 Mini", 
+            "iPhone 13 / 13 Pro / 13 Pro Max", "iPhone 14 / 14 Pro / 14 Plus", 
+            "iPhone 15 / 15 Pro / 15 Pro Max", "iPhone 16 / 16 Pro / 16 Pro Max", "iPhone SE (Todos)"
+        ],
+        infinix: [
+            "Infinix Smart 6 / 7 / 8", "Infinix Hot 11 / 11S", "Infinix Hot 20i / 20 5G", 
+            "Infinix Hot 30i / 30 / 40 Pro", "Infinix Note 12 / 30 Pro", "Infinix Note 40 Pro", 
+            "Infinix Zero 30 / Ultra"
+        ],
+        realme: [
+            "Realme C21Y / C35 / C53", "Realme C55 / C67", "Realme 7 / 8 / 9 Pro", 
+            "Realme 10 / 11 Pro+ / 12 Pro+", "Realme GT Master Edition", "Realme GT Neo 3 / 5"
+        ]
+    };
+
+    let abaAtual = 'sensi';
+
+    // Troca de Abas
+    function switchTab(tipo) {
+        abaAtual = tipo;
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+        event.target.classList.add('active');
+        document.getElementById('painel-resultados').style.display = 'none';
+    }
+
+    // Atualiza os modelos dinamicamente conforme a marca selecionada
+    function atualizarModelos() {
+        const marcaSelecionada = document.getElementById('marca').value;
+        const selectModelo = document.getElementById('modelo');
+        
+        selectModelo.innerHTML = '<option value="" disabled selected>Selecione o modelo</option>';
+        
+        if (modelosPorMarca[marcaSelecionada]) {
+            // Ordena os modelos em ordem alfabética para ficar organizado
+            const modelosOrdenados = [...modelosPorMarca[marcaSelecionada]].sort();
+            
+            modelosOrdenados.forEach(modelo => {
+                let option = document.createElement('option');
+                option.value = modelo.toLowerCase().replace(/\s+/g, '-');
+                option.textContent = modelo;
+                selectModelo.appendChild(option);
+            });
+        }
+    }
+
+    // Função auxiliar para números aleatórios
+    function numAleatorio(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    // Gera os resultados com base na aba ativa
+    function gerarConfig() {
+        const marca = document.getElementById('marca').value;
+        const modelo = document.getElementById('modelo').value;
+        const painel = document.getElementById('painel-resultados');
+
+        if (!marca || !modelo) {
+            alert('Por favor, selecione a marca e o modelo do seu aparelho!');
+            return;
+        }
+
+        if (abaAtual === 'sensi') {
+            painel.innerHTML = `
+                <p>Geral: <span>${numAleatorio(94, 100)}</span></p>
+                <p>Ponto Vermelho: <span>${numAleatorio(85, 96)}</span></p>
+                <p>Mira 2x: <span>${numAleatorio(88, 99)}</span></p>
+                <p>Mira 4x: <span>${numAleatorio(90, 100)}</span></p>
+                <p>DPI recomendada: <span>${marca === 'iphone' ? 'Padrão (Sem DPI)' : numAleatorio(520, 800)}</span></p>
+            `;
+        } else {
+            painel.innerHTML = `
+                <p>Velocidade do Ponteiro: <span>Máxima (Quase cheia)</span></p>
+                <p>Tamanho do Botão: <span>${numAleatorio(45, 53)}%</span></p>
+                <p>Atraso ao Tocar e Pressionar: <span>Curto (0.5s)</span></p>
+                <p>Clique Automático / Tempo: <span>Desativado ou 0.2s</span></p>
+                <p>Velocidade de Rolagem: <span>No Máximo</span></p>
+            `;
+        }
+
+        painel.style.display = 'block';
+    }
+</script>
+</body>
+</html>
